@@ -1,4 +1,4 @@
-import { world, system, ItemStack, EnchantmentType } from "@minecraft/server";
+import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 
 const MINIONS = [
@@ -69,6 +69,16 @@ function giveItem(player, typeId, amount = 1) {
   inv.addItem(new ItemStack(typeId, amount));
 }
 
+function equipEntity(ent, helmet, chest, legs, boots, weapon) {
+  const eq = ent.getComponent("minecraft:equippable");
+  if (!eq) return;
+  if (helmet) eq.setEquipment("Head", new ItemStack(helmet, 1));
+  if (chest) eq.setEquipment("Chest", new ItemStack(chest, 1));
+  if (legs) eq.setEquipment("Legs", new ItemStack(legs, 1));
+  if (boots) eq.setEquipment("Feet", new ItemStack(boots, 1));
+  if (weapon) eq.setEquipment("Mainhand", new ItemStack(weapon, 1));
+}
+
 function buildHeavenTemple(dim, px, pz) {
   const bx = Math.floor(px);
   const bz = Math.floor(pz);
@@ -131,8 +141,19 @@ async function openChronoMenu(player) {
       player.sendMessage("§a[Сдвиг Реальности] Вы вернулись в Светлую Эпоху.");
     }
   } else if (res.selection === 1) {
+    if (world.getDifficulty() === "Peaceful") {
+      player.sendMessage("§c§l[ОШИБКА] На сложности «Мирная» боссы не могут появиться! Включи Лёгкую или Нормальную сложность в настройках.");
+      return;
+    }
+
     const dim = player.dimension;
-    const loc = { x: player.location.x + 5, y: player.location.y + 1, z: player.location.z + 5 };
+    const view = player.getViewDirection();
+    const loc = {
+      x: player.location.x + view.x * 4,
+      y: player.location.y + 1,
+      z: player.location.z + view.z * 4
+    };
+
     if (cycle === 1) {
       if (countItem(player, "chronorift:chrono_crystal") < 3) {
         player.sendMessage("§cДля вызова Архитектора (Фаза 1) нужно 3 Хроно-Кристалла!");
@@ -145,8 +166,10 @@ async function openChronoMenu(player) {
       boss.addEffect("health_boost", 999999, { amplifier: 40 });
       boss.addEffect("instant_health", 20, { amplifier: 50 });
       boss.addEffect("strength", 999999, { amplifier: 3 });
+      boss.addEffect("fire_resistance", 999999, { amplifier: 0 });
+      equipEntity(boss, "minecraft:golden_helmet", "minecraft:netherite_chestplate", "minecraft:netherite_leggings", "minecraft:netherite_boots", "minecraft:netherite_sword");
       dim.spawnEntity("minecraft:lightning_bolt", loc);
-      player.sendMessage("§c§l[БОСС] Архитектор Времени (Фаза 1) явился!");
+      player.sendMessage("§c§l[БОСС] Архитектор Времени (Фаза 1) явился прямо перед вами!");
     } else {
       if (minionIdx < 11) {
         const m = MINIONS[minionIdx];
@@ -156,6 +179,10 @@ async function openChronoMenu(player) {
         ent.addEffect("health_boost", 999999, { amplifier: 20 + minionIdx * 6 });
         ent.addEffect("instant_health", 20, { amplifier: 50 });
         ent.addEffect("strength", 999999, { amplifier: 1 + Math.floor(minionIdx / 2) });
+        ent.addEffect("fire_resistance", 999999, { amplifier: 0 });
+        if (minionIdx === 0) {
+          equipEntity(ent, "minecraft:iron_helmet", "minecraft:iron_chestplate", "minecraft:iron_leggings", "minecraft:iron_boots", "minecraft:iron_sword");
+        }
         player.sendMessage(`§5[Испытание] Призван приспешник: ${m.name}`);
       } else {
         const boss = dim.spawnEntity("minecraft:wither_skeleton", loc);
@@ -164,6 +191,8 @@ async function openChronoMenu(player) {
         boss.addEffect("health_boost", 999999, { amplifier: 90 });
         boss.addEffect("instant_health", 20, { amplifier: 50 });
         boss.addEffect("speed", 999999, { amplifier: 2 });
+        boss.addEffect("fire_resistance", 999999, { amplifier: 0 });
+        equipEntity(boss, "minecraft:diamond_helmet", "minecraft:diamond_chestplate", "minecraft:diamond_leggings", "minecraft:diamond_boots", "chronorift:death_scythe");
         dim.spawnEntity("minecraft:lightning_bolt", loc);
         player.sendMessage("§c§l[12-Й ПРИСПЕШНИК] ШТУРМОВИК ОБРУШИЛ БУРЮ НА ЭТОТ МИР!");
       }
@@ -210,13 +239,42 @@ async function openChronoMenu(player) {
 }
 world.afterEvents.playerSpawn.subscribe((ev) => {
   const player = ev.player;
+  if (!ev.initialSpawn && getProp(player, "in_heaven", 0) === 0) return;
+
   if (countItem(player, "chronorift:chrono_compass") === 0) {
     giveItem(player, "chronorift:chrono_compass", 1);
   }
+
   if (getProp(player, "in_heaven", 0) === 1) {
     const pos = buildHeavenTemple(player.dimension, player.location.x, player.location.z);
     player.teleport(pos);
-    player.sendMessage("§6§l[ИЗМЕРЕНИЕ РАЯ] Вы очнулись в Небесном Храме! Подойдите к Маяку в центре (ПКМ), чтобы принять Благословение Невидимого Существа!");
+    player.onScreenDisplay.setTitle("§6ИЗМЕРЕНИЕ РАЯ", {
+      subtitle: "§fПодойди к Маяку Невидимого Существа (ПКМ)",
+      fadeInDuration: 10,
+      stayDuration: 80,
+      fadeOutDuration: 20
+    });
+    return;
+  }
+
+  if (getProp(player, "started", 0) === 0) {
+    setProp(player, "started", 1);
+    const dim = player.dimension;
+    const ax = Math.floor(player.location.x) + 6;
+    const ay = Math.floor(player.location.y);
+    const az = Math.floor(player.location.z);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        dim.setBlockType({ x: ax + dx, y: ay - 1, z: az + dz }, "minecraft:crying_obsidian");
+      }
+    }
+    dim.setBlockType({ x: ax, y: ay, z: az }, "minecraft:enchanting_table");
+    player.onScreenDisplay.setTitle("§5CHRONO RIFT", {
+      subtitle: "§eВозьми Хроно-Компас в руку и нажми ПКМ!",
+      fadeInDuration: 10,
+      stayDuration: 80,
+      fadeOutDuration: 20
+    });
   }
 });
 
@@ -226,7 +284,6 @@ world.afterEvents.itemUse.subscribe((ev) => {
   }
 });
 
-// Взаимодействие с Жителями деревень (Цикл 2) и с Маяком в Измерении Рая
 world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
   const { player, target } = ev;
   if (target.typeId === "minecraft:villager_v2" || target.typeId === "minecraft:villager") {
@@ -269,13 +326,11 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   }
 });
 
-// Удар Косой Смерти по площади + сюжетная смерть от Штурмовика
 world.afterEvents.entityHurt.subscribe((ev) => {
   const { damageSource, hurtEntity } = ev;
   const attacker = damageSource.damagingEntity;
   if (!attacker) return;
 
-  // 1. Сюжетное поражение от Штурмовика до посещения Рая
   if (attacker.hasTag("chrono_stormtrooper") && hurtEntity.typeId === "minecraft:player") {
     if (getProp(hurtEntity, "blessed", 0) === 0) {
       setProp(hurtEntity, "in_heaven", 1);
@@ -287,7 +342,6 @@ world.afterEvents.entityHurt.subscribe((ev) => {
     }
   }
 
-  // 2. Коса Смерти бьёт по области вокруг цели
   if (attacker.typeId === "minecraft:player") {
     const inv = attacker.getComponent("minecraft:inventory").container;
     const held = inv.getItem(attacker.selectedSlotIndex);
@@ -304,14 +358,12 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   }
 });
 
-// Победа над Боссами: Сброс Цикла 1 -> Цикл 2, выпадение Рун З5, Финал
 world.afterEvents.entityDie.subscribe((ev) => {
   const dead = ev.deadEntity;
   const killer = ev.damageSource.damagingEntity;
   if (!killer || killer.typeId !== "minecraft:player") return;
 
   if (dead.hasTag("chrono_architect_1")) {
-    // ПОЛНЫЙ СБРОС ПРОГРЕССА И ЗАПУСК ЦИКЛА 2
     const inv = killer.getComponent("minecraft:inventory").container;
     inv.clearAll();
     const equip = killer.getComponent("minecraft:equippable");
@@ -335,15 +387,22 @@ world.afterEvents.entityDie.subscribe((ev) => {
     killer.sendMessage(`§d§l[Победа] Приспешник повержен (${idx + 1}/12)! Вы получили Руну З5!`);
   } else if (dead.hasTag("chrono_stormtrooper")) {
     setProp(killer, "minion_idx", 12);
-    const loc = { x: killer.location.x + 6, y: killer.location.y + 1, z: killer.location.z + 6 };
+    const view = killer.getViewDirection();
+    const loc = {
+      x: killer.location.x + view.x * 5,
+      y: killer.location.y + 1,
+      z: killer.location.z + view.z * 5
+    };
     const finalBoss = killer.dimension.spawnEntity("minecraft:wither_skeleton", loc);
     finalBoss.nameTag = "§6§lАРХИТЕКТОР ВРЕМЕНИ (ИСТИННАЯ ФАЗА 2)";
     finalBoss.addTag("chrono_architect_2");
     finalBoss.addEffect("health_boost", 999999, { amplifier: 120 });
     finalBoss.addEffect("instant_health", 20, { amplifier: 50 });
     finalBoss.addEffect("strength", 999999, { amplifier: 6 });
+    finalBoss.addEffect("fire_resistance", 999999, { amplifier: 0 });
+    equipEntity(finalBoss, "chronorift:god_helmet", "chronorift:god_chestplate", "chronorift:god_leggings", "chronorift:god_boots", "chronorift:death_scythe");
     killer.dimension.spawnEntity("minecraft:lightning_bolt", loc);
-    killer.sendMessage("§6§l[ФИНАЛ] Штурмовик повержен! Архитектор Времени (Фаза 2) вышел на решающий бой!");
+    killer.sendMessage("§6§l[ФИНАЛ] Штурмовик повержен! Архитектор Времени (Фаза 2) в Броне Бога вышел на решающий бой!");
   } else if (dead.hasTag("chrono_architect_2")) {
     killer.playSound("ui.toast.challenge_complete");
     killer.sendMessage("§6§l==========================================");
@@ -352,7 +411,6 @@ world.afterEvents.entityDie.subscribe((ev) => {
   }
 });
 
-// Постоянный тик: бонусы полного сета Брони Бога, прокачки и З5
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
     const equip = player.getComponent("minecraft:equippable");
