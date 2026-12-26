@@ -1,0 +1,22 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "chronorift:chrono_compass_recipe"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      " C ",
+      "CSC",
+      " C "
+    ],
+    "key": {
+      "C": { "item": "minecraft:cobblestone" },
+      "S": { "item": "minecraft:stick" }
+    },
+    "result": {
+      "item": "chronorift:chrono_compass",
+      "count": 1
+    }
+  }
+}
