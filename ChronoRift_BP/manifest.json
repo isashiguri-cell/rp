@@ -1,0 +1,38 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "ChronoRift: 12 Minions & God Set [BP]",
+    "description": "2 цикла, Броня Бога, Коса Смерти, З5, 12 Приспешников, Штурмовик и Рай",
+    "uuid": "a1b2c3d4-1111-4444-8888-100000000001",
+    "version":,
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "a1b2c3d4-1111-4444-8888-100000000002",
+      "version": [1, 0, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "a1b2c3d4-1111-4444-8888-100000000003",
+      "version":,
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "b1b2c3d4-2222-4444-8888-200000000001",
+      "version": [1, 0, 0]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "1.13.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "1.3.0"
+    }
+  ]
+}
