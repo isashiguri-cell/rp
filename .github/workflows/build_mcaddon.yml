@@ -30,10 +30,10 @@ jobs:
       - name: Package .mcaddon
         run: |
           mkdir -p dist
-          zip -r dist/ChronoRift_Bedrock.mcaddon ChronoRift_BP ChronoRift_RP
+          zip -r dist/ChronoRift_v${{ github.run_number }}.mcaddon ChronoRift_BP ChronoRift_RP
 
       - name: Upload .mcaddon Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChronoRift_Bedrock_Addon
-          path: dist/ChronoRift_Bedrock.mcaddon
+          name: ChronoRift_Build_${{ github.run_number }}
+          path: dist/ChronoRift_v${{ github.run_number }}.mcaddon
