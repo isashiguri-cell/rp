@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "chronorift:god_helmet",
+      "menu_category": {
+        "category": "equipment",
+        "group": "itemGroup.name.helmet"
+      }
+    },
+    "components": {
+      "minecraft:icon": "god_helmet",
+      "minecraft:display_name": {
+        "value": "item.chronorift:god_helmet.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:glint": true,
+      "minecraft:wearable": {
+        "slot": "slot.armor.head",
+        "protection": 6
+      },
+      "minecraft:enchantable": {
+        "value": 30,
+        "slot": "armor_head"
+      }
+    }
+  }
+}
