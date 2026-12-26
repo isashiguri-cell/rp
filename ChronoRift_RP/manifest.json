@@ -2,10 +2,10 @@
   "format_version": 2,
   "header": {
     "name": "ChronoRift: 32x Textures [RP]",
-    "description": "32x32 текстуры Брони Бога, Косы Смерти, Рун З5 и Измерения Рая",
+    "description": "32x32 текстуры Брони Бога, Косы Смерти, Рун З5 и Кристаллов",
     "uuid": "b1b2c3d4-2222-4444-8888-200000000001",
     "version":,
-    "min_engine_version": [1, 21, 0]
+    "min_engine_version": [1, 21, 50]
   },
   "modules": [
     {
