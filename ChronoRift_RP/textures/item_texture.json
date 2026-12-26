@@ -1,0 +1,14 @@
+{
+  "resource_pack_name": "chronorift_rp",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "death_scythe": { "textures": "textures/items/death_scythe" },
+    "god_helmet": { "textures": "textures/items/god_helmet" },
+    "god_chestplate": { "textures": "textures/items/god_chestplate" },
+    "god_leggings": { "textures": "textures/items/god_leggings" },
+    "god_boots": { "textures": "textures/items/god_boots" },
+    "rune_z5": { "textures": "textures/items/rune_z5" },
+    "chrono_crystal": { "textures": "textures/items/chrono_crystal" },
+    "chrono_compass": { "textures": "textures/items/chrono_compass" }
+  }
+}
