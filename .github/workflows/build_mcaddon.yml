@@ -17,13 +17,17 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Pillow for 32x32 PNG generation
+      - name: Install Pillow
         run: pip install pillow
 
-      - name: Generate 32x32 Textures
+      - name: Generate 32x32 PNG Textures
         run: python tools/generate_textures.py
 
-      - name: Package .mcaddon archive
+      - name: Validate all JSON files
+        run: |
+          find ChronoRift_BP ChronoRift_RP -name "*.json" -exec python -m json.tool {} + > /dev/null
+
+      - name: Package .mcaddon
         run: |
           mkdir -p dist
           zip -r dist/ChronoRift_Bedrock.mcaddon ChronoRift_BP ChronoRift_RP
