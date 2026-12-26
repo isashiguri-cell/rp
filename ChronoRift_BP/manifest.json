@@ -5,13 +5,13 @@
     "description": "Сюжетный аддон: 2 цикла, Броня Бога, Коса Смерти, З5, 12 Приспешников, Штурмовик и Рай",
     "uuid": "a1b2c3d4-1111-4444-8888-100000000001",
     "version":,
-    "min_engine_version": [1, 21, 50]
+    "min_engine_version": [1,21,50]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "a1b2c3d4-1111-4444-8888-100000000002",
-      "version": [1, 0, 0]
+      "version": [1,0,0]
     },
     {
       "type": "script",
@@ -24,7 +24,7 @@
   "dependencies": [
     {
       "uuid": "b1b2c3d4-2222-4444-8888-200000000001",
-      "version": [1, 0, 0]
+      "version": [1,0,0]
     },
     {
       "module_name": "@minecraft/server",
