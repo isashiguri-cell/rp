@@ -25,7 +25,7 @@ jobs:
 
       - name: Validate all JSON files
         run: |
-          find ChronoRift_BP ChronoRift_RP -name "*.json" -exec python -m json.tool {} + > /dev/null
+          find ChronoRift_BP ChronoRift_RP -name "*.json" -exec python -m json.tool {} \; > /dev/null
 
       - name: Package .mcaddon
         run: |
